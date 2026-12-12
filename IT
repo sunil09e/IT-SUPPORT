@@ -6,7 +6,7 @@ The main difference is:
 Let's compare them.
 
 
-1. GLPI
+1. GLPI  GLPI stands for Gestionnaire Libre de Parc Informatique.
 
 - Helpdesk ticket management
 - Computer and laptop inventory
@@ -22,6 +22,7 @@ Let's compare them.
 - Track responses and ticket status
 - Simpler to learn and operate
 
+----------------------------------------------------------
 Feature comparison
 Feature               	   GLPI	      osTicket
 Create support tickets	    Yes	       Yes
@@ -56,6 +57,22 @@ What details can IT maintain?
 - Purchase date and warranty.
 - Printer status.
 - Maintenance and repair history.
+
+Asset management means managing and tracking all the equipment and resources owned by your company throughout their life.
+In simple words, it means knowing:
+- What equipment does the company own?
+- Who is using it?
+- Where is it located?
+- When was it purchased?
+- Is it working or under repair?
+- When does its warranty expire?
+
+
+Software	Complexity	Meaning
+osTicket	Low	Easier to install and use; mainly ticket management.
+GLPI	Higher	More features, but requires more configuration and learning.
+-------------------------------------------------------------------------------
+
 
 
 
@@ -104,6 +121,73 @@ Because you want:
 4. Centralized IT management.
 5. Room to expand as your company grows.
 Both have free, self-hosted open-source editions. Optional commercial support and services may cost money.
+
+
+
+glpi licence required
+No, you do not need to buy a GLPI licence if you install and host the free, open-source Community Edition yourself.
+
+GLPI licence and cost
+Requirement                          Cost
+
+GLPI Community Edition               Free
+Self-hosted installation             Free
+Ticket management                    Free
+Computer inventory                   Free
+Printer inventory                    Free
+Software inventory                   Free
+GLPI Agent                           Free
+Optional commercial support          Paid
+
+GLPI is released as open-source software under the GNU GPL licence
+
+
+
+
+Important distinction
+- Host PC: The computer where GLPI is installed and running.
+- Employee PCs: Computers used to access GLPI through a browser.
+- GLPI Agent: Can be installed on supported employee computers to collect hardware and software inventory.
+
+
+
+
+
+
+
+With osTicket, it is not just computer inventory. You generally need another tool or separate records to manage all types of company assets.
+
+For example:
+Inventory type	osTicket
+Desktop computers	Not built-in asset inventory
+Laptops	Not built-in asset inventory
+Printers	Not built-in asset inventory
+Monitors	Not built-in asset inventory
+Keyboards and mouse	Not built-in asset inventory
+Servers	Not built-in asset inventory
+Network devices (routers, switches)	Not built-in asset inventory
+Software and licences	Not built-in software inventory
+
+What does osTicket manage?
+- Employee support tickets.
+- Laptop complaints.
+- Printer complaints.
+- Network issues.
+- Technician assignment.
+- Ticket status and resolution
+
+
+What about GLPI?
+
+GLPI provides both helpdesk ticketing and IT asset inventory management in one application. It can track computers, laptops, printers, monitors, network devices, software and more.
+
+
+
+
+
+
+
+
 
 
 

@@ -1,0 +1,109 @@
+For OUR company, I would recommend GLPI over osTicket, especially if you want to manage both IT support tickets and company computer assets for around 50–100 employees.
+
+The main difference is:
+- osTicket: Mainly a helpdesk ticketing system.
+- GLPI: A broader IT management system that includes helpdesk tickets, computers, software, inventory and asset management.
+Let's compare them.
+
+
+1. GLPI
+
+- Helpdesk ticket management
+- Computer and laptop inventory
+- Software and licence management
+- Printer and network equipment tracking
+- Technician assignment and reporting
+
+
+2. osTicket
+- Create and manage support tickets
+- Assign tickets to technicians
+- Email and web-form support
+- Track responses and ticket status
+- Simpler to learn and operate
+
+Feature comparison
+Feature               	   GLPI	      osTicket
+Create support tickets	    Yes	       Yes
+Assign technicians	        Yes       	Yes
+Track ticket status       	Yes	        Yes
+Computer inventory	        Yes      	Not built in
+Software inventory	        Yes	        Not built in
+Printer inventory	          Yes       	Not built in
+Asset management	          Yes	        Not built in
+Complexity	              Higher	         Lower
+Resource requirements	Generally higher	  Generally lower
+
+A ticket means a complaint, problem report, or service request submitted by an employee to the IT department.
+
+Assign technicians means assigning an employee's IT support ticket to a person in the IT department who will solve the problem.
+
+Computer inventory means keeping a record of all computers and IT equipment owned or used by your company.
+    For example, suppose your company has 50 employees and 50 computers. You need to know which computer belongs to which employee.
+
+Software inventory means keeping a record of all software applications installed on company computers.
+    Example   Suppose your company has 50 computers. The IT department wants to know which software is installed on each computer.
+              Computer	Installed software
+              LAPTOP-001	Windows 11, Chrome, MS Office, VS Code
+              LAPTOP-002	Windows 11, Chrome, VLC, Zoom
+
+Printer inventory means keeping a record of all printers owned or used by your company.
+What details can IT maintain?
+- Printer brand and model.
+- Serial number.
+- IP address (for network printers).
+- Department and location.
+- Purchase date and warranty.
+- Printer status.
+- Maintenance and repair history.
+
+
+
+Example in your company
+Suppose your company has 80 employees and 60 computers.
+
+With GLPI:
+- Employee reports: "My laptop is not working."
+- IT technician receives the ticket.
+- Technician can identify the employee's assigned laptop and its details.
+- Technician resolves the issue and closes the ticket.
+- You can also track all 60 computers in the same system.
+With osTicket:
+- Employee reports the laptop problem.
+- Technician receives and resolves the ticket.
+- For computer inventory, you need another tool or maintain records separately.
+
+
+
+With osTicket:
+- Manage employee IT complaints.
+- Assign tickets to technicians.
+- Track ticket status.
+- For computer inventory, you need another tool or maintain records separately.
+With GLPI:
+- Manage employee IT complaints.
+- Assign tickets to technicians.
+- Track company computers and laptops.
+- Record RAM, processor, serial number and operating system.
+- Track printers, software and other IT assets.
+
+
+
+
+
+
+
+
+
+Which one should you choose?
+Choose GLPI
+Because you want:
+1. IT support ticket management.
+2. Employee computer and laptop details.
+3. Software and hardware inventory.
+4. Centralized IT management.
+5. Room to expand as your company grows.
+Both have free, self-hosted open-source editions. Optional commercial support and services may cost money.
+
+
+

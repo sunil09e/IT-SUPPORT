@@ -73,9 +73,6 @@ osTicket	Low	Easier to install and use; mainly ticket management.
 GLPI	Higher	More features, but requires more configuration and learning.
 -------------------------------------------------------------------------------
 
-
-
-
 Example in your company
 Suppose your company has 80 employees and 60 computers.
 
@@ -106,12 +103,6 @@ With GLPI:
 
 
 
-
-
-
-
-
-
 Which one should you choose?
 Choose GLPI
 Because you want:
@@ -121,7 +112,6 @@ Because you want:
 4. Centralized IT management.
 5. Room to expand as your company grows.
 Both have free, self-hosted open-source editions. Optional commercial support and services may cost money.
-
 
 
 glpi licence required
@@ -145,28 +135,24 @@ GLPI is released as open-source software under the GNU GPL licence
 
 
 Important distinction
-- Host PC: The computer where GLPI is installed and running.
-- Employee PCs: Computers used to access GLPI through a browser.
-- GLPI Agent: Can be installed on supported employee computers to collect hardware and software inventory.
-
-
-
-
+- Host PC:        The computer where GLPI is installed and running.
+- Employee PCs:   Computers used to access GLPI through a browser.
+- GLPI Agent:     Can be installed on supported employee computers to collect hardware and software inventory.
 
 
 
 With osTicket, it is not just computer inventory. You generally need another tool or separate records to manage all types of company assets.
 
 For example:
-Inventory type	osTicket
-Desktop computers	Not built-in asset inventory
-Laptops	Not built-in asset inventory
-Printers	Not built-in asset inventory
-Monitors	Not built-in asset inventory
-Keyboards and mouse	Not built-in asset inventory
-Servers	Not built-in asset inventory
+Inventory type	            osTicket
+Desktop computers	      Not built-in asset inventory
+Laptops                 	Not built-in asset inventory
+Printers	              Not built-in asset inventory
+Monitors	              Not built-in asset inventory
+Keyboards and mouse     	Not built-in asset inventory
+Servers                 	Not built-in asset inventory
 Network devices (routers, switches)	Not built-in asset inventory
-Software and licences	Not built-in software inventory
+Software and licences	            Not built-in software inventory
 
 What does osTicket manage?
 - Employee support tickets.
@@ -178,8 +164,173 @@ What does osTicket manage?
 
 
 What about GLPI?
-
 GLPI provides both helpdesk ticketing and IT asset inventory management in one application. It can track computers, laptops, printers, monitors, network devices, software and more.
+
+
+
+    
+The host machine can have an older or newer Windows version, but not every version is suitable.
+For example:
+Host operating system   	     Recommendation
+Windows 7                   	    Not recommended
+Windows 8 / 8.1             	    Not recommended
+Windows 10	                        Possible for testing, but support has ended for standard editions
+Windows 11	                        Suitable for a pilot setup
+Windows Server 2019 / 2022 / 2025	Better choice for a company server
+
+Windows Server is a special type of Windows operating system designed to run company servers.
+It is different from normal Windows 10 or Windows 11.
+For example:
+Normal Windows     	                 Windows Server
+Windows 10	                         Windows Server 2019
+Windows 11                      	Windows Server 2022
+Used mainly for personal/office PCs	      Used mainly for company servers
+
+
+
+You can install GLPI on Windows 10 or Windows 11. You do not necessarily need Windows Server.
+Operating system	Can GLPI be installed?
+Windows 10	        Yes
+Windows 11         	Yes
+Windows Server 2019	Yes
+Windows Server 2022	Yes
+Windows Server 2025	Yes
+
+Windows 11         Designed mainly for everyday computers used by employees.
+Windows Server     Designed mainly for computers that provide services to other computers.
+  A service means a function or facility that one computer provides to other computers.
+1. User management (Active Directory)
+Creates and manages employee accounts.
+Example: Employee logs in to an office computer using a company username and password.
+
+2. File sharing
+Stores company files centrally.
+Example: Employees access shared HR documents or department folders.
+
+3. DNS service
+Converts computer or server names into IP addresses.
+Example: Employees enter glpi.company.local instead of an IP address.
+
+4. DHCP service
+Automatically provides IP addresses to computers.
+Example: When an employee connects to company Wi-Fi, the computer receives an IP address automatically.
+
+5. Print management
+Manages shared office printers and printing permissions.
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------------
+The host machine will store GLPI and the company inventory and ticket data. 
+Employees do not need to install GLPI on their computers; they access it through a browser.
+
+
+
+
+
+
+
+--------------------------------------------------------------------------------------
+
+You do not need to purchase your own domain name to use GLPI inside your company.
+
+Let me explain how it works.
+
+1. You have two ways to access GLPI
+Option A: Using the host PC's IP address
+Suppose your GLPI host PC has this IP address:  192.168.1.100
+Employees open Chrome and enter: http://192.168.1.100
+They will see the GLPI login page.
+
+Option B: Using your own internal name
+You can create an internal name such as:   https://glpi.company.local
+Employees enter that name instead of the IP address.
+
+
+
+
+2. How does the internal name work?
+Your company network administrator configures an internal DNS record.
+          Employee enters
+          glpi.company.local
+               |
+           Company DNS server
+         Finds the host PC's IP address
+                |
+           192.168.1.100
+            GLPI host PC
+               |
+        GLPI login page opens
+
+DNS means Domain Name System. It converts a name into an IP address.
+
+
+-----------------------------------------------------------------------------------
+
+employee uses the browser menas it is safe or data will leak
+
+Using a browser to access GLPI is normal and can be safe. But browser access alone does not guarantee that your company data is secure.
+
+
+1. Does employee data get stored in the browser?
+Suppose an employee opens GLPI:
+
+https://glpi.company.local
+
+The employee logs in and creates a ticket:
+- Laptop not working.
+- Printer problem.
+- Software installation request.
+The ticket information is stored in the MariaDB database on your host PC, not normally in the employee's browser.
+
+The browser displays the information received from the GLPI server.
+
+
+
+2. How do we protect the data?
+
+1. HTTPS encryption
+Encrypts information travelling between employee browsers and the server, including login credentials.
+
+2. Firewall
+Allows access only from authorized company network devices.
+
+3. User authentication
+Each employee has their own username and password.
+
+4. Access permissions
+Employees and IT technicians receive different permissions.
+
+5. Database protection
+Keep MariaDB accessible only to the application, not directly to employee computers.
+
+
+
+3. What if a hacker enters the network?
+A hacker connected to the company Wi-Fi might try to access the GLPI server.
+
+We reduce this risk by:
+- Using HTTPS.
+- Restricting access through firewall rules.
+- Keeping GLPI, Apache, PHP and the operating system updated.
+- Using strong passwords and appropriate permissions.
+- Keeping regular backups.
+
+
+--------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
 
 
 

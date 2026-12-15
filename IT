@@ -323,12 +323,245 @@ We reduce this risk by:
 
 --------------------------------------------------------------------------------
 
+how user access
+--------------
+Employees access GLPI through a web browser (Chrome or Edge). They don't need to install the complete GLPI application on their computers.
+
+How employees access GLPI
+Suppose you install GLPI on one central PC in your company.
+
+Step 1: Host PC
+
+Your IT administrator installs GLPI on the host PC.
+Example private IP address:  192.168.1.100
+
+Step 2: Employee PC
+An employee opens Chrome and enters:   http://192.168.1.100/glpi
+
+Step 3: Login page
+The employee enters their GLPI username and password.
+
+Step 4: Use GLPI
+The employee can:
+- Create support tickets.
+- Report laptop problems.
+- Request software installation.
+- Check ticket status.
+
+
+
+How the connection works
+Employee PC 1 – Windows 10
+
+Chrome browser
+
+Employee PC 2 – Windows 11
+
+Edge browser
+
+Company LAN / Wi-Fi
+
+Central PC – GLPI install
+-------------------------------------------------------
+However, there are a few technical steps:
+- Apache: Install the software and start its service.
+- PHP: Install it and configure Apache to work with PHP.
+- MariaDB: Install it and create a database for GLPI.
+- GLPI: Download the application, extract its files and complete the setup in your browser.
+
+
+How do we install them?
+The installation process looks like this:
+1. Install Apache
+   
+   Download Apache for Windows, install/configure it and start its service.
+2. Install PHP
+   
+   Download a compatible PHP version, extract it and configure Apache to work with PHP.
+3. Install MariaDB
+   
+   Download its Windows installer, run it and configure the database administrator password.
+4. Install GLPI
+   
+   Download GLPI from its official website, extract the files into Apache's web folder and configure it using your browser.
+
+
+
+
+Before downloading anything, we need to confirm your office PC's Windows version. The installation files and steps depend on it.
+Step 1 – Check your Windows version
+On the PC you want to use as the GLPI host:
+1. Press Windows key + R.
+2. Type winver.
+3. Press Enter.
+4. A small window will appear showing your Windows version.
+
+
+----------------------------------------------------------
+to setup on host
+
+GLPI
+----------
+https://github.com/glpi-project/glpi/releases
+https://www.glpi-project.org/en/downloads/?utm_source
+
+Next, we need to install Apache.
+Remember, Apache is the web server that allows employees to open GLPI through Chrome or Edge.
+
+Check whether Apache is installed
+1. Press Windows + R.
+2. Type services.msc.
+
+
+We'll install Apache first. Apache is the software that receives requests from employees' browsers and serves the GLPI application.
+
+
+
+Apache supports both HTTP and HTTPS. You can install Apache and configure it to use HTTPS for your GLPI application.
+
+You do not need a separate web server for HTTPS.
+- HTTP: http://glpi.company.local – connection is not encrypted.
+- HTTPS: https://glpi.company.local – connection is encrypted using TLS.
+
+
+
+-------------------------------------------------------------------------------------------
+Download Apache for Windows   https://www.apachelounge.com/download/?utm_source
+For Windows, we can use the Apache HTTP Server build provided by Apache Lounge.
+
+Before downloading, check whether your Windows is 64-bit:
+1. Open Settings.
+2. Select System → About.
+3. Find System type.
+4. Check whether it says 64-bit operating system.
+If it is 64-bit, download the Win64 ZIP version. Apache Lounge also provides the required Microsoft Visual C++ Redistributable; install the matching x64 version first
+
+
+Important: Extracting Apache does not automatically install or start its Windows service. That is why Apache2.4 may not appear in Services.
 
 
 
 
 
 
+Move Apache to C drive
+1. Go back to the folder that contains bin, conf, htdocs, logs, and modules.
+2. Copy the entire Apache24 folder.
+3. Open This PC → Local Disk (C:).
+4. Paste it there.
+Your folder structure should look like this:
+C:\
+
+Apache24
+
+bin
+
+conf
+
+htdocs
+
+logs
+
+modules
+
+
+
+Important: Copy the whole folder, not just the individual folders inside it.
+Once you have copied it, check whether this file exists:   C:\Apache24\bin\httpd.exe
+
+
+
+
+Step 5 – Test Apache configuration
+1. Open the Apache bin folder:
+   C:\Apache24\bin
+2. Click the File Explorer address bar.
+3. Type cmd and press Enter.
+A Command Prompt will open in that folder.
+
+4. Run this command:
+httpd.exe -t
+
+if any error about logs means check we
+The important error is:
+Cannot access directory 'C:/Apache24/logs/'
+
+
+Let's fix this first.
+Step 1 – Check the logs folder
+1. Open File Explorer.
+2. Go to C:\Apache24.
+3. Check whether a folder named logs exists.
+
+
+
+
+Step 2 – If logs folder is missing
+1. Right-click inside C:\Apache24.
+2. Select New → Folder.
+3. Name it exactly:
+logs
+
+
+Step 3 – Test again
+Return to Command Prompt and run:
+httpd.exe -t
+
+-------------------------------------
+
+
+Expected output:
+Syntax OK
+
+
+If you still see an error, .
+Step 2 – Register Apache as a Windows service
+Only after you get Syntax OK, run:
+httpd.exe -k install -n "Apache2.4"
+This registers Apache as a Windows service.
+
+
+This error means Access is denied because Command Prompt is not running with Administrator permissions.
+
+We can fix this easily.
+Step 1 – Close Command Prompt
+Close the current Command Prompt window.
+Step 2 – Open Command Prompt as Administrator
+1. Click the Windows Start button.
+2. Type cmd.
+3. Right-click Command Prompt.
+4. Select Run as administrator.
+5. Click Yes if Windows asks for permission.
+
+
+
+Step 3 – Register Apache
+In the new Administrator Command Prompt, run:
+cd /d C:\Apache24\bin
+
+
+Then:
+httpd.exe -k install -n "Apache2.4"
+
+
+Expected message:
+Installing the 'Apache2.4' service
+The 'Apache2.4' service is successfully installed.
+
+
+Step 4 – Start Apache
+httpd.exe -k start -n "Apache2.4"
+
+
+Then open services.msc and check whether Apache2.4 shows Running.
+
+---------------------------------------------------------------------------
+
+Next, install PHP
+--------------------
+PHP is needed because GLPI is written in PHP. Apache receives browser requests, and PHP executes GLPI's application code.
+
+https://www.php.net/downloads.php?os=windows
 
 
 

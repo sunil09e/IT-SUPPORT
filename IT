@@ -6,6 +6,10 @@ The main difference is:
 Let's compare them.
 
 
+
+You can create your own dashboard in GLPI 10, 11, or 12. You do not need GLPI 12.0.3 only.
+
+
 1. GLPI  GLPI stands for Gestionnaire Libre de Parc Informatique.
 
 - Helpdesk ticket management
@@ -425,9 +429,16 @@ You do not need a separate web server for HTTPS.
 
 
 
+
+
+
+
+
 -------------------------------------------------------------------------------------------
 Download Apache for Windows   https://www.apachelounge.com/download/?utm_source
 For Windows, we can use the Apache HTTP Server build provided by Apache Lounge.
+Apache supports both HTTP and HTTPS. You can install Apache and configure it to use HTTPS for your GLPI application.
+
 
 Before downloading, check whether your Windows is 64-bit:
 1. Open Settings.
@@ -507,6 +518,24 @@ Step 3 – Test again
 Return to Command Prompt and run:
 httpd.exe -t
 
+Apache uses port 80 for HTTP and port 443 for HTTPS. Both can run on the same Apache server. 
+Apache HTTP Server Version 2.4+1
+
+How employees will access GLPI
+Employee computer
+
+Chrome / Edgehttps://glpi.company.local
+
+Apache web server
+
+HTTPS – Port 443
+
+GLPI application + MariaDB
+
+
+
+
+
 -------------------------------------
 
 
@@ -561,11 +590,21 @@ Next, install PHP
 --------------------
 PHP is needed because GLPI is written in PHP. Apache receives browser requests, and PHP executes GLPI's application code.
 
+For GLPI 12.0.3, PHP 8.3 or later is required.
 https://www.php.net/downloads.php?os=windows
 
 
+For your current setup (GLPI 12.0.3 + Apache on Windows), don't choose PHP 8.6 just because it is the latest.
+
+You need a PHP version that GLPI supports and that works with your Apache configuration. Since you're using Apache,
+choose the x64 Thread Safe (TS) ZIP build. The PHP download page confirms TS is intended for PHP loaded as an Apache module.
 
 
+
+
+
+
+-------------------------------------------------------------------------------
 
 
 

@@ -600,11 +600,113 @@ You need a PHP version that GLPI supports and that works with your Apache config
 choose the x64 Thread Safe (TS) ZIP build. The PHP download page confirms TS is intended for PHP loaded as an Apache module.
 
 
+But there is an important point: GLPI 12 currently lists PHP 8.3 or later as its requirement,
+but that does not guarantee compatibility with every newer PHP release
 
+For our GLPI 12.0.3 installation, let's use PHP 8.5 x64 Thread Safe (TS) rather than 8.6, because the available
+compatibility information flags PHP 8.6 as problematic for GLPI 12.0.2.
+
+
+Find the PHP 8.5 section.
+Look for VS17 x64 Thread Safe.
+Download the ZIP package.
+
+Make sure you select these options:
+Setting	       Select
+Version     	PHP 8.5
+Compiler	    VS17
+Architecture	x64
+Thread Safety	Thread Safe (TS)
+Format	        ZIP
+
+
+
+PHP's official instructions recommend TS for Apache module integration. 
+PHP
+
+Step 2 – Extract PHP
+After downloading:
+1. Right-click the ZIP file.
+2. Select Extract All.
+3. Move the extracted PHP folder to:
+C:\PHP
+
+Inside C:\PHP, you should see files such as php.exe, php.ini-development, and the ext folder.
+Important: You don't need to install PHP using a Windows setup wizard. We use the ZIP package and configure it.
+
+
+
+
+Great! Since PHP is extracted in C:\PHP, let's connect it to Apache.
+
+We'll do this one step at a time.
+Step 1 – Create the PHP configuration file
+Inside C:\PHP, you have these two files:
+- php.ini-development
+- php.ini-production
+We need to create a file named php.ini from the development configuration.
+1. Right-click php.ini-development.
+2. Select Copy.
+3. Right-click an empty area in the same folder and select Paste.
+4. Rename the copied file to:
+php.ini
+
+
+Expected result
+
+You should now have all three files:
+php.ini
+php.ini-development
+php.ini-production
+
+
+We extract PHP to C:\PHP because it gives PHP a permanent, simple location on your Windows computer.
+
+There are three main reasons:
+1. Easy to configure: Apache can easily find PHP using the path C:\PHP.
+2. Avoid confusion: If PHP stays inside Downloads, you might accidentally move or delete it.
+3. Easy maintenance: We can find PHP files, extensions and configuration files in one place.
+Why C: drive?
+C: is usually the main drive where Windows and applications are installed. We can create our own folder called PHP inside it.
+
+Important: PHP does not have to be installed in C:. We could use another drive, but C:\PHP makes configuration easier for our testing setup.    
 
 
 
 -------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -795,39 +795,191 @@ services.msc
 4. Right-click it.
 5. Click Restart.
 
+-----------
+We put this code inside test.php to check whether PHP is working correctly with Apache.
+
+1. Why do we need this code?
+<?php
+phpinfo();
+?>
+
+
+- <?php – tells the server that PHP code starts here.
+- phpinfo(); – displays information about the PHP installation.
+- ?> – indicates the end of the PHP code.
+
+
+
+2. What happens when you open http://localhost/test.php?
+The process is:
+       Chrome browser
+   You open localhost/test.php
+            |
+     Apache web server 
+  Receives the request
+            |
+         PHP
+    Executes phpinfo()
+            |
+    PHP information displayed in browser
+  Version, configuration and extensions
+
+
+3. Why is this important for GLPI?
+GLPI is developed using PHP.
+
+Before installing GLPI, we need to confirm that:
+- Apache is running.
+- PHP is installed.
+- Apache can execute PHP code.
+Important: This is only a temporary test file. Once PHP is verified, delete test.php because phpinfo() exposes configuration details.
+
+In simple words: We are testing PHP first so that we don't face unnecessary problems when installing GLPI.
+
 -------------------------------------------------------------------------------
 
+If your browser displays the PHP version, it confirms that:
+1. PHP is installed correctly.
+2. Apache is successfully loading PHP.
+3. Apache can execute PHP code.
+4. Your PHP configuration file is being read.
+Next step – Configure PHP extensions for GLPI
+GLPI needs additional PHP extensions to handle database connections, images, file uploads, language support and other functions.
+
+We'll enable the required extensions in C:\PHP\php.ini.
+
+
+
+Next step – Enable PHP extensions for GLPI
+GLPI needs PHP extensions to perform tasks such as:
+- Connect to MariaDB.
+- Process images.
+- Handle file uploads.
+- Support different languages.
+- Compress and extract files.
+
+
+Step 1 – Open php.ini
+1. Open File Explorer.
+2. Go to:
+C:\PHP
+
+
+3. Find php.ini.
+4. Right-click → Open with → Notepad.
+
+
+GLPI needs extensions for database connections, images, language support, QR codes, file compression and more. 
+Fossies Dox+1
+
+Step 1 – Find the extension settings
+In your open php.ini file:
+1. Press Ctrl + F.
+2. Search for:  ;extension=curl
+3. Press Enter.
+You should find a line similar to:
+;extension=curl
+
+
+The semicolon ; at the beginning means the extension is disabled.
+Remove only the semicolon (;) at the beginning.
+It should become:     extension=curl
+
+This enables the PHP cURL extension, which GLPI needs.
+1. Remove the semicolon.
+2. Don't change anything else.
+3. Press Ctrl + S to save.
 
 
 
 
+Next, enable the bcmath extension.
+1. Press Ctrl + F in php.ini.
+2. Search for:  ;extension=bcmath
+3. Remove the starting semicolon (;).
+It should become:  extension=bcmath
+4. Press Ctrl + S to save.
 
 
+----------
+We enable the bcmath extension because GLPI needs it to perform certain mathematical calculations accurately.
+What is bcmath?
+BCMath is a PHP extension (additional functionality) that performs calculations with large or high-precision decimal numbers.
+
+For example:
+- Adding decimal values.
+- Multiplying large numbers.
+- Performing precise financial calculations.
+Why does GLPI need it?
+GLPI 12 requires the BCMath extension as part of its PHP requirements. Without it, some GLPI functions may not work correctly.
+Why remove the semicolon (;)?
+In php.ini:  ;extension=bcmath
 
 
+The semicolon means the extension is disabled.
+extension=bcmath
 
 
+Without the semicolon, PHP loads the extension.
+
+In simple terms: We are enabling PHP features that GLPI needs to run properly.
+Next, we will enable the remaining required extensions one by one.
+----------------
 
 
+The bcmath line is not present in the section shown. That's why Notepad says Cannot find.
+
+Let's check whether PHP has the extension file.
+1. Open File Explorer.
+2. Go to C:\PHP\ext.
+3. Look for this file:  php_bcmath.dll
+
+there is no, so
+
+That's okay. Your PHP installation does not appear to include php_bcmath.dll in the ext folder.
+Don't create the file or download a random DLL. We should first confirm whether your PHP package includes it.
+
+Let's verify your PHP installation before proceeding.
+1. Open Command Prompt.
+2. Run:
+C:\PHP\php.exe -m
 
 
+3. Check whether bcmath appears in the output.
+This command lists the PHP extensions currently available and loaded.
+
+here it lists that so
+bcmath
+curl
+
+Both loaded
+This means BCMath and cURL are already enabled in your PHP command-line environment.
+
+You don't need to add extension=bcmath manually. It is already available, even though you couldn't find the line or DLL.
+
+----------------------------
+
+Next: Enable GD
+GD is used by PHP to process images, such as resizing and generating images.
+
+In your php.ini:
+1. Press Ctrl + F.
+2. Search for:  ;extension=gd
+3. Remove the starting semicolon:  extension=gd
+4. Press Ctrl + S.
 
 
+What is intl? It helps PHP handle different languages, regional formats, dates and numbers.
+1. Press Ctrl + F in php.ini.
+2. Search for:
+;extension=intl
 
 
+3. Remove the starting semicolon:
+extension=intl
 
 
-
-
-
-
-
-
-
-
-
-
-
+4. Press Ctrl + S to save.
 
 
 

@@ -640,6 +640,7 @@ Important: You don't need to install PHP using a Windows setup wizard. We use th
 Great! Since PHP is extracted in C:\PHP, let's connect it to Apache.
 
 We'll do this one step at a time.
+
 Step 1 – Create the PHP configuration file
 Inside C:\PHP, you have these two files:
 - php.ini-development
@@ -659,7 +660,7 @@ php.ini
 php.ini-development
 php.ini-production
 
-
+---------------------------------------
 We extract PHP to C:\PHP because it gives PHP a permanent, simple location on your Windows computer.
 
 There are three main reasons:
@@ -671,7 +672,128 @@ C: is usually the main drive where Windows and applications are installed. We ca
 
 Important: PHP does not have to be installed in C:. We could use another drive, but C:\PHP makes configuration easier for our testing setup.    
 
+For actual company hosting (production server), we can also install PHP in C:\PHP if the host runs Windows.
 
+
+
+
+why we coping and reanming  php.ini-development to  php.ini?
+We copy and rename php.ini-development to php.ini because PHP needs a configuration file named php.ini to read its settings.
+File	                       Purpose
+php.ini-development	        Default settings intended for development and testing.
+php.ini-production      	Default settings intended for production servers.
+php.ini	                    The actual configuration file PHP reads when running.
+
+
+
+Why do we copy instead of directly rename?
+1. We copy php.ini-development.
+2. We rename the copied file to php.ini.
+3. We keep the original file as a backup/reference.
+This allows us to edit PHP settings without losing the original template.
+--------------------
+
+Now we'll connect PHP 8.5 to Apache.
+
+This allows Apache to execute PHP files, which GLPI needs to run.
+
+
+Step 2 – Open Apache configuration
+1. Open File Explorer.
+2. Go to:
+C:\Apache24\conf
+
+
+3. Find the file named httpd.conf.
+4. Right-click it.
+5. Select Open with → Notepad.
+This file contains Apache's configuration settings.
+Step 3 – Add PHP settings to Apache
+Before editing, make a backup of httpd.conf by copying it and naming the copy httpd-backup.conf.
+
+
+Now open the original httpd.conf in Notepad.
+1. Scroll to the very bottom.
+2. Add these lines:
+# PHP Configuration
+LoadModule php_module "C:/PHP/php8apache2_4.dll"
+
+PHPIniDir "C:/PHP"
+
+<FilesMatch "\.php$">
+    SetHandler application/x-httpd-php
+</FilesMatch>
+
+
+These settings tell Apache:
+- Where the PHP module is located.
+- Where the php.ini configuration file is located.
+- To send PHP files to PHP for execution. 
+  Manual
+3. Save the file using Ctrl + S.
+
+
+One important compatibility check first:
+
+Your Apache installation is the VS18 build, while PHP 8.5 is a VS17 build. These use different Visual Studio compiler versions. We should match the builds rather than risk Apache failing to load PHP. 
+PHP+2
+
+Please confirm these two files
+1. Apache: httpd-2.4.72-261209-Win64-VS18
+2. PHP: php-8.5.x-Win32-vs17-x64
+If these are your versions, don't restart Apache yet. We'll correct the compatibility issue first.
+
+
+
+Important clarification: VS18 and VS17 are different compiler versions, but that does not automatically mean they are incompatible. They use the Visual C++ runtime family. 
+PHP+2
+
+Next step – Check Visual C++ Runtime
+Before restarting Apache, we should ensure the latest Microsoft Visual C++ Redistributable (x64) is installed.
+
+Download it from Microsoft:  https://aka.ms/vc14/vc_redist.x64.exe?utm_source=chatgpt.com
+
+
+Even if both Apache and PHP use VS18, you may still need the Microsoft Visual C++ Redistributable.
+
+The reason:
+- VS18 means the software was compiled using the Visual Studio 2026 toolchain.
+- Microsoft Visual C++ Redistributable provides runtime libraries that compiled programs need to run.
+
+Think of it like this:
+- VS18 = the tool used to build the software.
+- Visual C++ Redistributable = supporting files needed to run that software.
+For our installation: If Apache and PHP both use VS18, compiler versions match, but we still need to check whether the required runtime is installed.
+
+
+After installing
+Now let's test whether Apache can load PHP correctly.
+
+
+Step 1 – Open Administrator CMD
+1. Press Windows.
+2. Search cmd.
+3. Right-click Command Prompt.
+4. Select Run as administrator.
+Step 2 – Check Apache configuration
+Run:
+cd /d C:\Apache24\bin
+httpd.exe -t
+
+
+Expected output
+Syntax OK
+
+
+Next step – Restart Apache
+1. Press Windows + R.
+2. Type:
+services.msc
+
+
+3. Find Apache2.4.
+4. Right-click it.
+5. Click Restart.
 
 -------------------------------------------------------------------------------
 

@@ -971,15 +971,238 @@ In your php.ini:
 
 What is intl? It helps PHP handle different languages, regional formats, dates and numbers.
 1. Press Ctrl + F in php.ini.
-2. Search for:
-;extension=intl
-
-
-3. Remove the starting semicolon:
-extension=intl
-
-
+2. Search for:  ;extension=intl
+3. Remove the starting semicolon:   extension=intl
 4. Press Ctrl + S to save.
+
+
+
+- mbstring – Handles text and different languages.
+- mysqli – Connects PHP to the database.
+
+
+OpenSSL helps GLPI use secure encrypted connections (HTTPS).
+Find this line in php.ini:  ;extension=openssl
+Remove the semicolon:  extension=openssl
+
+
+Next, let's check the zlib extension.
+What is zlib? It helps PHP compress and decompress data.
+You don't usually need to enable it manually because it is often enabled by default.
+1. Open CMD.
+2. Run:  C:\PHP\php.exe -m
+3. Look for:  zlib
+
+Open CMD and run:
+C:\PHP\php.exe -m
+
+
+Check whether these are present:
+- bcmath
+- curl
+- gd
+- intl
+- mbstring
+- mysqli
+- openssl
+- zlib
+
+
+
+
+Next step: Restart Apache
+1. Press Windows + R.
+2. Type services.msc.
+3. Press Enter.
+4. Find Apache2.4.
+5. Right-click it and select Restart.
+This makes Apache reload the PHP configuration.
+
+------------------------------------------------------------------------------------------------
+
+Next: Install MariaDB
+MariaDB is the database where GLPI stores information such as:
+- Employee accounts
+- IT support tickets
+- Computer and laptop details
+- Printer and software inventory
+We need MariaDB 10.11 or later for GLPI 12. 
+
+Why MariaDB?
+MariaDB is a database management system (DBMS).
+
+We choose it because:
+1. Free and open-source – No paid database licence is required.
+2. Compatible with GLPI – GLPI supports MariaDB.
+3. Reliable – Stores and manages company information.
+4. Self-hosted – We can run it on our own company server.
+5. Suitable for our project – It supports GLPI's database requirements.
+
+
+How do the components work together?
+       Employee / IT Admin
+    Access through web browser
+            |
+        Apache + PHP
+   Web server + PHP runtime
+            |
+           GLPI
+     Helpdesk and asset management application
+            |
+          MariaDB
+    Stores tickets, users and asset records
+
+
+Important: MySQL is another option. GLPI supports both MariaDB and MySQL. We are choosing MariaDB because it is free, open-source and supported by GLPI
+
+------------
+Open the official download page:https://mariadb.org/download/?utm
+
+Choose the following options on the download page:
+- Version: 10.11 LTS or newer
+- OS: Windows (64-bit)
+- Package: MSI installer
+
+
+Mirror means a server that keeps a copy of MariaDB's installation files.
+
+MariaDB uses multiple mirror servers around the world to distribute downloads faster. The download website can automatically select a nearby mirror. 
+MariaDB Documentation+1
+
+Which mirror should you choose?
+Recommended
+ Leave the default mirror selected.
+
+You don't need to select a particular country or server manually.
+Click Download. If the download fails, you can select another available mirror.
+
+
+
+Start the installer
+1. Open your Downloads folder.
+2. Double-click the downloaded MariaDB .msi file.
+3. Click Next on the welcome screen.
+4. Accept the licence agreement.
+5. Click Next.
+
+
+
+Your selected components are suitable for our GLPI installation.
+Step 3: Keep these components selected
+Component	              Purpose
+MariaDB Server           	Runs the database
+Database instance	        Creates the database service
+Client Programs         	Allows us to connect and run SQL commands
+Backup utilities	        Helps back up databases
+HeidiSQL	                Graphical tool to manage databases
+Keep the default selections. You don't need to change the installation location.
+
+
+Step 4: Configure MariaDB
+You should now see the Database Configuration screen.
+
+
+If you see the root password option:
+- Root password: Enter a strong password.
+- Confirm password: Enter the same password again.
+- Enable access from remote machines: Leave unchecked.
+- Use UTF8 as default server character set: Enable if available.
+Root is the main administrator account for MariaDB.
+
+Remember your password because we will need it when configuring GLPI.
+
+
+Why uncheck remote access?
+We don't want other computers to directly access the MariaDB administrator account.
+GLPI will connect to MariaDB locally on the same laptop.
+Employees will access GLPI through their browser, not directly through MariaDB.
+
+
+
+
+
+Now let's verify that MariaDB is running correctly.
+Step 1: Open CMD as Administrator
+1. Press Windows key.
+2. Search cmd.
+3. Right-click Command Prompt.
+4. Select Run as administrator.
+Step 2: Check MariaDB service
+Run:
+sc query MariaDB
+
+
+Look for:
+STATE : 4 RUNNING
+
+
+
+Step 3: Connect to MariaDB
+Now we will log in using the root administrator account.
+1. Open CMD.
+2. Run:   "C:\Program Files\MariaDB 10.11\bin\mariadb.exe" -u root -p -P 3307
+3. Press Enter.
+4. It will ask:   Enter password:
+5. Enter the root password you created during installation.
+Note: The password will not appear while typing. This is normal.
+If the command says the file cannot be found, tell me. Your installation folder may be different.
+-----------------------------
+
+You have successfully:
+- Installed MariaDB 10.11.20.
+- Started the MariaDB Windows service.
+- Connected using the root account.
+- Connected through port 3307.
+You are now inside the MariaDB command-line interface:     MariaDB [(none)]>
+
+
+Step 4: Create the GLPI database
+A database is where GLPI will store tickets, employee accounts, computer details and other records.
+
+At the MariaDB [(none)]> prompt, run:  CREATE DATABASE glpi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+Press Enter.
+
+Then verify it:    SHOW DATABASES;
+You should see glpi in the list.
+Next, we'll create a separate GLPI database user.
+
+
+Step 5: Create a GLPI user
+You are currently inside MariaDB:  MariaDB [(none)]>
+Run this command:    CREATE USER 'glpi_user'@'localhost' IDENTIFIED BY 'YourStrongPassword';
+Replace YourStrongPassword with your own strong password.
+
+Why create a separate user?
+- root is the database administrator.
+- glpi_user is the account GLPI will use.
+- GLPI doesn't need full administrator access to MariaDB.
+
+
+Step 6: Give GLPI permission to use its database
+Run:   GRANT ALL PRIVILEGES ON glpi.* TO 'glpi_user'@'localhost';
+Then run:   FLUSH PRIVILEGES;
+This gives glpi_user permissions on the glpi database, not all databases.
+
+
+
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
 
 
 

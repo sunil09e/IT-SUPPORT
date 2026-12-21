@@ -1020,6 +1020,13 @@ This makes Apache reload the PHP configuration.
 
 ------------------------------------------------------------------------------------------------
 
+Log in as root
+Run this in CMD:
+"C:\Program Files\MariaDB 10.11\bin\mariadb.exe" -u root -p -P 3307
+
+
+
+
 Next: Install MariaDB
 MariaDB is the database where GLPI stores information such as:
 - Employee accounts
@@ -1184,10 +1191,23 @@ Run:   GRANT ALL PRIVILEGES ON glpi.* TO 'glpi_user'@'localhost';
 Then run:   FLUSH PRIVILEGES;
 This gives glpi_user permissions on the glpi database, not all databases.
 
+All three commands executed successfully.
+
+You now have:
+Item	Value
+Database	glpi
+Database user	glpi_user
+Host	localhost
+MariaDB port	3307
+Password	The password you entered SUNIL
 
 
+Step 7: Test the GLPI database user
+First, exit the current MariaDB session:
+EXIT;
 
 
+Then, in CMD, run:  "C:\Program Files\MariaDB 10.11\bin\mariadb.exe" -u glpi_user -p -P 3307 glpi
 
 
 

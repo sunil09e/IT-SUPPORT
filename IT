@@ -1209,10 +1209,199 @@ EXIT;
 
 Then, in CMD, run:  "C:\Program Files\MariaDB 10.11\bin\mariadb.exe" -u glpi_user -p -P 3307 glpi
 
+Enter the password you created for glpi_user.
+If you see:  MariaDB [glpi]>
+the connection is successful.
 
 
 
+Next step: Extract GLPI
+First, exit MariaDB:   EXIT;
 ------------------------------------------------------------------------------------------------------
+
+
+Step 1: Locate the GLPI ZIP file
+1. Open your Downloads folder.
+2. Find the GLPI 12.0.3 ZIP file.
+3. Right-click it.
+4. Select Extract All.
+
+Step 2: Extract to this location
+C:\GLPI
+
+
+Step 3: Check the extracted folder
+You should see folders such as:
+- config
+- files
+- public
+- src
+- vendor
+
+
+
+Next step: Check the GLPI folder
+-------------
+Now we need to connect GLPI with Apache.
+
+Step 1: Open the GLPI folder
+Go to:  C:\GLPI
+
+Check whether you can see these folders:
+ config
+ files
+ public
+ src
+ vendor
+
+Step 2: Check the public folder path
+Open the public folder and check its location.
+
+It may be:  C:\GLPI\public
+C:\GLPI\glpi\public
+
+Tell me which path you have.
+We will use that exact path to configure Apache in the next step.
+
+this is my path "C:\GLPI\glpi\public" 
+
+
+Step 3: Configure Apache for GLPI
+Your GLPI public folder path is:   C:\GLPI\glpi\public
+Now we need to connect this folder to Apache.
+
+
+
+1. Open Notepad as Administrator
+- Click the Windows Start button.
+- Search for Notepad.
+- Right-click → Run as administrator.
+
+2. Open the Apache configuration file
+Open this file in Notepad:   C:\Apache24\conf\httpd.conf
+
+
+if this folder httpd.config not there
+ Open Run
+Press these two keys together on your keyboard:
+
+Windows key + R
+Copy and paste this command
+notepad C:\Apache24\conf\httpd.conf
+
+
+
+
+
+Step 4: Add GLPI configuration
+1. In Notepad, press Ctrl + End. This takes you to the bottom of the file.
+2. Press Enter twice to create space.
+3. Copy the following code and paste it at the bottom:
+<VirtualHost *:80>
+    ServerName glpi.local
+    DocumentRoot "C:/GLPI/glpi/public"
+
+    <Directory "C:/GLPI/glpi/public">
+        Require all granted
+        AllowOverride All
+        RewriteEngine On
+        RewriteCond %{REQUEST_FILENAME} !-f
+        RewriteRule ^(.*)$ index.php [QSA,L]
+    </Directory>
+</VirtualHost>
+
+
+4. Press Ctrl + S to save.
+
+Step 5: Open the Windows hosts file
+
+ Search for Notepad.
+ Right-click Notepad → Run as administrator.
+ In Notepad, click File → Open.
+ Go to this folder:
+ C:\Windows\System32\drivers\etc
+
+
+ At the bottom-right, change Text Documents (*.txt) to All Files (.).
+ Select the file named hosts and click Open.
+
+
+Step 6: Your Windows hosts file is open. Let's add one line.
+Step 1: Go to the bottom of the file
+Scroll to the last line in Notepad.
+Step 2: Add this line
+127.0.0.1    glpi.local
+
+
+Step 3: Save
+Press Ctrl + S.
+
+If Windows asks for permission, click Yes.
+
+
+
+Step 7: Open Command Prompt as Administrator
+1. Press Windows + R.
+2. Type cmd.
+3. Press Ctrl + Shift + Enter.
+4. Click Yes if Windows asks permission.
+
+Step 8: Run these commands one by one
+First:  cd C:\Apache24\bin
+Press Enter.
+
+Next:  httpd.exe -t
+Press Enter.
+Expected result: Syntax OK
+
+----------------
+if it came like this means
+C:\Windows\System32>cd C:\Apache24\bin
+
+C:\Apache24\bin>httpd.exe -t
+AH00526: Syntax error on line 560 of C:/Apache24/conf/httpd.conf:
+Invalid command 'RewriteEngine', perhaps misspelled or defined by a module not included in the server configuration
+
+to solve 
+----------
+Error:  Invalid command 'RewriteEngine'
+
+
+This means Apache's mod_rewrite module is not enabled. GLPI needs this module for URL rewriting.
+
+Step 1: Open Apache configuration
+1. Press Windows + R.
+2. Paste:
+notepad C:\Apache24\conf\httpd.conf
+3. Press Enter.
+
+Step 2: Find mod_rewrite
+In Notepad:
+1. Press Ctrl + F.
+2. Search for: #LoadModule rewrite_module modules/mod_rewrite.so
+3. Click Find Next.
+You should see a line beginning with #.
+
+Step 3: Remove the # symbol
+Change this:   # LoadModule rewrite_module modules/mod_rewrite.so
+To this:  LoadModule rewrite_module modules/mod_rewrite.so
+4. Press Ctrl + S to save.
+
+
+Then run it again
+
+
+
+Step 8: Restart Apache
+1. Press Windows + R.
+2. Type:
+services.msc
+
+
+3. Press Enter.
+4. Find Apache2.4 in the services list.
+5. Right-click Apache2.4.
+6. Click Restart.
 
 
 

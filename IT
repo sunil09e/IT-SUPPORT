@@ -2199,3 +2199,258 @@ Reference your GLPI
 Besides, if you appreciate GLPI and its community, please take a minute to reference your organization by filling
 
 
+-------------------
+
+
+Great! Your database has been selected and GLPI has moved to Step 4 – Collect data.
+
+This page is asking two optional things:
+
+Telemetry: Allows GLPI to send anonymous usage statistics to help improve GLPI.
+
+Reference your GLPI: Allows you to register or reference your organization in the GLPI community.
+
+What should you choose?
+For your company's internal helpdesk:
+
+Telemetry: Choose No / Decline if you don't want usage data sent.
+
+Reference your GLPI: Skip this option. It isn't required.
+
+You can use GLPI without enabling either option.
+
+Click Continue or Next.
+--------------------
+
+GLPI setup
+
+Step 5
+One last thing before starting
+You need help to integrate GLPI in your IT, have a bug fixed or benefit from pre-configured rules or dictionaries?
+
+We provide the https://services.glpi-network.com space for you.
+GLPI-Network is a commercial service that includes a subscription for tier 3 support, ensuring the correction of bugs encountered with a commitment time.
+
+In this same space, you will be able to contact an official partner to help you with your GLPI integration.
+-----------------------------
+
+Great! You have reached Step 5 – One last thing before starting.
+
+This page is only advertising GLPI's commercial support service.
+
+For your company's free, self-hosted helpdesk, you do not need to purchase GLPI Network support.
+Next step
+1. Skip the commercial service.
+2. Scroll to the bottom.
+3. Click Continue, Finish, or Start using GLPI, whichever button is displayed.
+
+----------------------------
+
+GLPI setup
+
+Step 6
+The installation is finished
+Default logins / passwords are:
+
+- glpi/glpi for the administrator account
+- tech/tech for the technician account
+- normal/normal for the normal account
+- post-only/postonly for the postonly account
+
+You can delete or modify these accounts as well as the initial data.
+-----------------------
+
+GLPI installation completed!
+Congratulations! Your GLPI 12.0.3 installation is complete, and the database connection was successful.
+Step 1: Log in to GLPI
+Open:
+
+http://glpi.local
+
+Use the default administrator credentials:
+Administrator account
+Username
+
+glpi
+ Copy
+Password
+
+glpi
+ Copy
+
+Step 2: Important security task
+After logging in:
+1. Change the default administrator password.
+2. Create your own administrator account.
+3. Disable or change unused default accounts.
+4. Remove the installation directory if GLPI requests it.
+5. Keep GLPI accessible only through your intended company network.
+
+Step 3: Your next goal
+You previously wanted an internal IT support system for approximately 50–100 employees, including:
+- Employee ticket creation.
+- IT technician dashboard.
+- Laptop and desktop asset inventory.
+- Ticket assignment and tracking.
+- Hardware and software management.
+First, log in using glpi / glpi
+
+-----------------------------------------------------------------
+
+2. Different GLPI accounts
+Username	Password	Role
+glpi	glpi	Administrator
+tech	tech	Technician
+normal	normal	Normal employee
+post-only	postonly	Submit tickets only
+
+What can a normal employee do?
+- Create IT support tickets.
+- Report laptop or desktop problems.
+- View their own tickets.
+- Track ticket status.
+- Communicate with IT technicians.
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------
+Let's install GLPI Agent on one employee Windows laptop first. I'll guide you one step at a time.
+Step 1: Download GLPI Agent
+On the employee laptop:
+1. Open Chrome.
+2. Open the official download page:https://github.com/glpi-project/glpi-agent/releases?utm_source=chatgpt.com
+3. Find the latest release (currently v1.22).
+4. Under Windows, download GLPI-Agent-1.22-x64.msi.
+
+
+Step 2: Install
+After downloading:
+1. Open your Downloads folder.
+2. Double-click GLPI-Agent-1.22-x64.msi.
+3. Click Next.
+4. Accept the licence agreement.
+5. Continue with the installation wizard.
+
+--------------------------------------
+You need to configure the GLPI Agent with your central server address: http://192.168.0.15/.
+Let's do it step by step on the employee laptop.
+Step 1: Open Command Prompt as Administrator
+1. Click Start.
+2. Search cmd.
+3. Right-click Command Prompt.
+4. Select Run as administrator.
+Step 2: Configure the GLPI Agent
+Run this command:
+"C:\Program Files\GLPI-Agent\glpi-agent.bat" --server=http://192.168.0.15/ --force
+
+
+This tells the agent to contact your GLPI server and perform an inventory.
+
+
+------------------------------------------------
+
+You can access your GLPI Helpdesk from a mobile phone when an employee's laptop or monitor is not working.
+
+GLPI is web-based, so you don't need to install the GLPI Agent on your phone.
+
+Example
+If an employee's laptop hangs:
+1. Employee takes their mobile phone.
+2. Connects to company Wi-Fi.
+3. Opens Chrome.
+4. Enters http://192.168.0.15 (once network access is configured).
+5. Logs in to GLPI.
+6. Creates a ticket such as "My laptop is not responding."
+
+----------------------------------------------------------
+
+Create a .bat file on the employee laptop to configure and run GLPI Agent.
+Step 1: Create the BAT file
+1. Open Notepad.
+2. Copy and paste this code:
+
+@echo off
+title GLPI Agent Inventory
+
+echo ==================================
+echo       GLPI Agent Configuration
+echo ==================================
+
+set SERVER=http://192.168.0.15/
+
+echo.
+echo Connecting to GLPI Server: %SERVER%
+echo.
+
+"C:\Program Files\GLPI-Agent\glpi-agent.bat" --server=%SERVER% --force
+
+echo.
+echo ==================================
+echo Inventory process completed.
+echo ==================================
+pause
+
+
+
+Step 2: Save the file
+1. Click File → Save As.
+2. Choose Desktop.
+3. Enter the filename:
+GLPI-Inventory.bat
+
+
+4. Change Save as type to All Files.
+5. Click Save.
+Step 3: Run it
+1. Right-click GLPI-Inventory.bat.
+2. Select Run as administrator.
+3. Wait for the command to finish.
+Expected result
+The GLPI Agent will contact your server at 192.168.0.15 and request an inventory.
+
+Then check your GLPI server:
+
+Assets → Computers
+
+---------------------------------------
+
+We need to configure the Windows hosts file on the employee laptop.
+Step 1: Open the hosts file
+On the employee laptop:
+1. Click Start.
+2. Search for Notepad.
+3. Right-click Notepad → Run as administrator.
+4. In Notepad, click File → Open.
+5. Navigate to:
+C:\Windows\System32\drivers\etc
+
+
+6. Change the file filter from Text Documents (*.txt) to All Files.
+7. Open the file named hosts.
+Step 2: Add your GLPI server IP
+At the bottom of the hosts file, add:
+192.168.0.15    glpi.local
+
+
+This maps the GLPI hostname to your server laptop's LAN IP.
+
+8. Press Ctrl + S to save.
+Step 3: Refresh DNS
+Open Command Prompt as Administrator and run:
+ipconfig /flushdns
+
+
+Step 4: Test GLPI
+Open Chrome and browse:
+
+http://glpi.local
+Expected result
+The GLPI login page should appear.
+
+Important: Your server laptop must be switched on, connected to the same company network, and allow incoming Apache connections through Windows Firewall.
+
+
+
+
+
+

@@ -1405,6 +1405,33 @@ services.msc
 
 
 
+Step 9: Test GLPI
+After Apache restarts:
+1. Open Chrome.
+2. Enter this address:
+http://glpi.local
+
+
+
+------------------------------------------------------------------------------------------------------------
+
+Press Windows + R.
+2. Paste:
+notepad C:\PHP\php.ini
+
+Change it to:
+extension_dir = "C:\PHP\ext"
+
+Restart Apache
+--------------
+Search for:
+extension_dir
+
+
+4. Find the active line (without ;).
+
+It must be exactly:
+extension_dir = "C:/PHP/ext"
 
 
 
@@ -1418,7 +1445,757 @@ services.msc
 
 
 
+-------------------------------------------------------------------------------------------------------------------
+if error 500 Internal Server Error
+
+Step 1: Open Apache logs folder
+1. Press Windows + E on your keyboard.
+2. Click the address bar at the top of File Explorer.
+3. Copy and paste:  C:\Apache24\logs
+4. Press Enter.
+
+Step 2: Find the error file
+Look for a file named error or error.log.
+
+5. Double-click error.log.
+Step 3
+Press Ctrl + End to go to the bottom.
+
+These two warnings appear:
+PHP Startup: Unable to load dynamic library 'curl'
+PHP Startup: Unable to load dynamic library 'intl'
+-----------------------------------------------
+
+GLPI needs these PHP extensions. We should fix them before trying the installer again.
+Step 1: Check the PHP extensions folder
+1. Press Windows + E.
+2. Click the address bar.
+3. Paste this path:  C:\PHP\ext
+4. Press Enter.
 
 
+Step 2: Find these two files
+Look for:
+- php_curl.dll
+- php_intl.dll
+
+
+Both files exist. The problem is likely that PHP is looking in the wrong extension folder.
+Your Apache log shows PHP is searching here:  C:\php\ext
+
+But your PHP installation is:
+
+C:\PHP\ext
+
+Let's verify your PHP configuration.
+Step 2: Open php.ini
+1. Press Windows + R.
+2. Paste:
+notepad C:\PHP\php.ini
+
+
+3. Press Enter.
+Step 3: Find extension_dir
+1. Press Ctrl + F.
+2. Search for:
+extension_dir
+
+
+3. Find the active line (not one beginning with ;).
+
+Change it to:
+extension_dir = "C:\PHP\ext"
+
+
+4. Press Ctrl + S.
+
+
+Step 3: Restart Apache
+1. Press Windows + R.
+2. Type:
+services.msc
+
+
+3. Press Enter.
+4. Find Apache2.4.
+5. Right-click → Restart.
+Step 4: Check PHP extensions
+Open Command Prompt and run:
+C:\PHP\php.exe -m
+
+
+Look through the output for:
+curl
+intl
+
+
+
+---------------------
+these 2 not there so We need to check why PHP is not loading those two extensions
+
+Step 1: Check PHP configuration
+Open Command Prompt and run:
+C:\PHP\php.exe --ini
+
+
+You should see something like:
+Loaded Configuration File: C:\PHP\php.ini
+
+
+Step 2: Check extension files
+Run:
+dir C:\PHP\ext\php_curl.dll
+
+
+Then:
+dir C:\PHP\ext\php_intl.dll
+
+
+
+PHP is reading the correct php.ini, but it is trying to load extensions from the wrong location (./).
+
+This means our extension_dir setting is not being applied correctly.
+Step 1: Check extension_dir in php.ini
+1. Open:
+C:\PHP\php.ini
+
+
+2. Press Ctrl + F.
+3. Search for:
+extension_dir
+
+
+4. Find the active line (without ;).
+
+It must be exactly:
+extension_dir = "C:/PHP/ext"
+
+
+Important: Use forward slashes / for now.
+Step 2: Save and test
+Press Ctrl + S.
+
+Open Command Prompt and run:
+C:\PHP\php.exe -i | findstr /i "extension_dir"
+
+
+Expected output:
+extension_dir => C:/PHP/ext => C:/PHP/ext
+
+
+
+Verify PHP extensions
+Open Command Prompt and run:
+C:\PHP\php.exe -m
+
+
+Check whether these extensions appear:
+- curl
+- gd
+- intl
+- mbstring
+- mysqli
+- openssl
+
+Restart Apache
+
+-------------------
+We fixed the PHP extension path, but we need to identify the remaining error.
+Step 1: Check the latest Apache error log
+1. Open File Explorer (Windows + E).
+2. Go to:
+C:\Apache24\logs
+
+
+3. Open error.log.
+4. Press Ctrl + End to reach the bottom.
+5. Read latest 10–15 lines 
+
+
+Apache is still unable to load the curl and intl PHP extensions.
+The DLL files exist, but Windows may be unable to find their supporting DLL dependencies.
+
+
+
+Step 1: Check PHP extensions
+Open Command Prompt and run:
+C:\PHP\php.exe -m
+
+
+Then run:
+C:\PHP\php.exe --ri curl
+
+
+And:
+C:\PHP\php.exe --ri intl
+
+
+
+Your results confirm that PHP CLI can load both extensions successfully.
+- curl – enabled
+- intl – enabled
+So the extension files themselves are working. The remaining problem is likely that the Apache Windows service cannot find PHP's supporting DLL files.
+Step 1: Add PHP to Windows PATH
+1. Press the Windows key.
+2. Search for Environment Variables.
+3. Select Edit the system environment variables.
+4. Click Environment Variables.
+5. Under System variables, find Path.
+6. Select it and click Edit.
+7. Click New.
+8. Add this path:
+C:\PHP
+
+
+9. Click OK on all open windows.
+
+Restart Apache
+------------------------------------------
+
+The restart didn't fix it. Let's check whether Apache can load PHP correctly.
+Step 1: Create a PHP test file
+1. Open Notepad.
+2. Paste this code:
+<?php
+phpinfo();
+?>
+
+
+3. Save it inside:
+C:\GLPI\glpi\public
+
+
+4. File name: phpinfo-test.php
+5. Select All Files under Save as type.
+Step 2: Open in browser
+Visit:
+
+http://glpi.local/phpinfo-test.php
+
+Tell me what you see:
+- PHP information page
+- 500 Internal Server Error
+--------------------------
+
+Since even the PHP test file gives a 500 error, we need to check the Apache log again.
+
+Next step
+Open C:\Apache24\logs\error.log.
+
+Go to the very bottom.
+
+
+The log still shows the same two PHP extension errors: curl and intl.
+
+Let's check whether Apache can find the required DLL files.
+Step 1: Check the PHP folder
+1. Open File Explorer.
+2. Go to C:\PHP.
+3. Search for these three files:
+- libcurl.dll
+- libssl-3-x64.dll
+- libcrypto-3-x64.dll
+
+
+---------------------------
+
+check whether Apache is using the same PHP configuration file.
+Step 1
+1. Open C:\Apache24\conf\httpd.conf in Notepad.
+2. Press Ctrl + F.
+3. Search for:
+PHPIniDir
+
+
+
+check whether Apache can locate the PHP extension DLLs.
+Step 1: Check Windows PATH
+1. Open Command Prompt.
+2. Run:
+echo %PATH%
+
+
+3. Check whether C:\PHP appears in the output.
+
+
+-----------------------
+
+C:\PHP is already present in your Windows PATH. So the PATH setting is correct.
+
+Let's locate the missing DLL.
+Step 1: Search the entire PHP folder
+Open CMD and run:
+where /r C:\PHP libcurl.dll
+
+
+
+Now we have identified an important issue: libcurl.dll is missing from your entire C:\PHP folder.
+
+Your php_curl.dll exists, but it needs its supporting DLLs to load.
+
+-------------------------
+
+libcurl.dll is missing even from the original ZIP package
+
+
+Your PHP installation may be incomplete, or the package may not contain the dependency we expected. Let's verify the official PHP 8.5.13 package before replacing anything.
+
+Please don't download individual DLL files from other websites.
+
+I need to correct one thing: PHP does not require a separate libcurl.dll downloaded from the cURL website. Its Windows cURL extension depends on other supporting DLLs. 
+Manual+1
+
+
+Let's check those files instead.
+Step 1: Run this command in CMD
+dir C:\PHP\libcrypto* C:\PHP\libssl* C:\PHP\libssh2*
+
+-----------------------
+
+
+All three supporting DLL files are present:
+
+libcrypto-3-x64.dll — Available
+
+libssl-3-x64.dll — Available
+
+libssh2.dll — Available
+
+Now we need to find the actual cause of the 500 Internal Server Error.
+
+Next step: Check the GLPI error log
+Open File Explorer.
+
+Go to:
+
+C:\GLPI\glpi\files\_log
+Look for php-errors.log.
+
+If it exists, open it and see the last 10 lines.
+
+-----------------------------------------------
+
+Call to undefined function Glpi\Locale\locale_is_right_to_left()
+
+
+This function belongs to the PHP intl extension, which Apache is failing to load.
+Step 1: Update Apache configuration
+Open:
+C:\Apache24\conf\httpd.conf
+
+
+Find this line:
+LoadModule php_module "C:/PHP/php8apache2_4.dll"
+
+
+Add these three lines above it:
+LoadFile "C:/PHP/icudt77.dll"
+LoadFile "C:/PHP/icuuc77.dll"
+LoadFile "C:/PHP/icuin77.dll"
+
+
+The final configuration should look like this:
+# PHP Configuration
+LoadFile "C:/PHP/icudt77.dll"
+LoadFile "C:/PHP/icuuc77.dll"
+LoadFile "C:/PHP/icuin77.dll"
+
+LoadModule php_module "C:/PHP/php8apache2_4.dll"
+PHPIniDir "C:/PHP"
+
+
+Step 2: Save the file
+Press Ctrl + S.
+Step 3: Check Apache configuration
+Open CMD as Administrator and run:
+C:\Apache24\bin\httpd.exe -t
+
+
+Expected output:
+Syntax OK
+-------------------------------------------
+
+Apache is still failing to load both curl and intl. The latest log confirms that the PHP extensions are not loading, even though the extension files exist.
+
+The ServerName warning is unrelated to the 500 error.
+
+We should stop changing Apache settings for now and verify the PHP installation itself.
+
+I found an important detail: Apache runs as a Windows service, so adding C:\PHP only to your user PATH may not be enough. It needs to be in the System PATH. PHP's documentation confirms that its supporting DLLs must be discoverable through PATH. 
+Manual+1
+
+Step 1: Check System PATH
+Open Command Prompt as Administrator and run:
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path
+
+
+Check the output for:
+C:\PHP
+
+
+We found the problem. C:\PHP is missing from your Windows System PATH.
+
+Your PHP command works in Command Prompt, but Apache runs as a Windows service and needs access to PHP's DLL files through the System PATH. This is likely why Apache cannot load curl and intl.
+Step 1: Add PHP to System PATH
+1. Press Windows + R.
+2. Type sysdm.cpl and press Enter.
+3. Open the Advanced tab.
+4. Click Environment Variables.
+5. Under System variables (bottom section), find Path.
+6. Select Path → click Edit.
+7. Click New and enter:
+C:\PHP
+
+-----------------
+
+Great! Now we need to restart Apache so it can recognize the new System PATH.
+Step 2: Restart Apache
+1. Press Windows + R.
+2. Type services.msc and press Enter.
+3. Find Apache2.4.
+4. Right-click it and select Restart.
+
+
+If Restart is unavailable, select Stop, wait until it stops, then select Start.
+Step 3: Check Apache errors
+Open Command Prompt and run:
+notepad C:\Apache24\logs\error.log
+
+
+Go to the bottom of the file and check the latest entries.
+--------------
+
+
+it telling there is no file you need to create
+No problem. The log file should normally be created automatically by Apache. Let's first check whether the folder exists.
+
+Step 1: Open Apache logs folder
+Press Windows + R.
+
+Copy and paste:
+
+C:\Apache24\logs
+3. Press Enter.
+
+Look for a file named error.log.
+
+--------
+
+Your Apache log file is named error_log instead of error.log.
+Step 2: Open the log
+1. Double-click error_log.
+2. It should open in Notepad.
+3. Press Ctrl + End to go to the bottom.
+4. Check the latest entries.
+Look for these messages:
+- Unable to load dynamic library 'curl'
+- Unable to load dynamic library 'intl'
+- PHP Startup
+
+
+The curl and intl errors are still present. Apache is not loading these PHP extensions.
+
+--------------------------
+
+Step 4: Check the latest Apache error
+1. Open this folder:
+C:\Apache24\logs
+
+
+2. Open error_log.
+3. Press Ctrl + End.
+4. Copy the latest 15 lines and paste them here.
+I especially need to check whether these two warnings still appear:
+- Unable to load dynamic library 'curl'
+- Unable to load dynamic library 'intl'
+
+------------------------------
+
+
+The restart did not fix it. The important clue is that Apache loads PHP 8.5.13, but cannot load the curl and intl extensions.
+
+The message “The specified module could not be found” can also mean that a DLL required by an extension is missing, even when the extension file itself exists.
+
+Let's check the actual files before changing anything else.
+Step 5: Check the extension files and their dependencies
+Open Command Prompt as Administrator and run these commands one by one:
+dir C:\PHP\ext\php_curl.dll
+dir C:\PHP\ext\php_intl.dll
+where libcrypto-3-x64.dll
+where libssl-3-x64.dll
+where libssh2.dll
+dir C:\PHP\*icu*.dll
+
+-------------
+
+All four files exist, and both extension files (php_curl.dll and php_intl.dll) are present.
+
+So the problem is likely that Apache cannot locate the DLL dependencies, or it isn't receiving the updated System PATH.
+Step 7: Verify the updated System PATH
+Open Command Prompt as Administrator and run:
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path
+
+
+Check whether C:\PHP appears in the output.
+
+Then run:
+where libcrypto-3-x64.dll
+
+--------------
+
+We found the issue! C:\PHP is still missing from the Windows System PATH.
+
+Your where command finds the DLL because it is available through another PATH entry, but Apache runs as a Windows service and needs the System PATH.
+Step 8: Add it to the correct location
+1. Press Windows + R.
+2. Type sysdm.cpl.
+3. Select Advanced → Environment Variables.
+4. Look at the bottom section named System variables.
+5. Select Path in that bottom section.
+6. Click Edit → New.
+7. Add:
+C:\PHP
+
+
+8. Click OK on all windows.
+
+Step 9: Verify
+Open a new Administrator Command Prompt and run:
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path    
+
+-------------------
+
+C:\PHP is still not appearing in the System PATH. It looks like the change may have been made in the wrong section.
+
+Step 10: Add PHP to System PATH using CMD
+1. Open Command Prompt as Administrator.
+2. Copy and paste this exact command:
+setx /M PATH "%PATH%;C:\PHP"
+
+
+3. Press Enter.
+
+You should see:
+SUCCESS: Specified value was saved.
+
+
+Important: This command can copy your current Command Prompt PATH into the System PATH, so it may also copy user-specific entries.
+
+------------------------
+
+Windows has saved the System PATH successfully.
+Step 11: Verify it
+Run this command in the same Administrator Command Prompt:
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path
+
+
+Check whether C:\PHP appears at the end.
+
+If it appears, restart your laptop once more, then restart the Apache2.4 service.
+
+After restarting, open:
+
+http://glpi.local    
+
+----------------------------------------------------------------------------------------------------------------------------
+DataBase Setup 
+
+GLPI database must be configured and installed.
+
+If you see this page when the installation has already been done, it means that the GLPI database configuration file has been removed or corrupted.
+
+-----------------
+
+Your GLPI page is now opening instead of showing HTTP 500. This means Apache and PHP are communicating correctly.
+
+The new message means GLPI cannot find its database configuration file, or the database setup has not been completed.
+
+Your MariaDB database and glpi_user were already created, so we should continue with the existing setup rather than create everything again.
+Step 14: Check the GLPI configuration folder
+1. Open File Explorer.
+2. Navigate to:
+C:\GLPI\glpi\config
+
+
+3. Look for this file:
+config_db.php
+
+------------
+
+We found the next issue.
+
+config_db.php is missing. This file stores GLPI's database connection details. reference.php is not a replacement for it.
+
+We need to configure GLPI's database connection again.
+Step 15: Open GLPI setup
+Open this URL in your browser:
+
+http://glpi.local
+
+If you see the database configuration message, try opening:
+
+http://glpi.local/install/install.php
+
+You should reach the GLPI installation wizard.
+
+you will see this 
+GLPI setup
+
+Beginning of the installation
+Installation or Update of GLPI
+Choose 'Install' for a completely new installation of GLPI, or select 'Upgrade' to update your version of GLPI from an earlier version.
+------------------------
+
+Good! The GLPI installation wizard is opening correctly.
+
+Since config_db.php is missing, we need to configure the database connection again.
+Step 16: Choose installation
+On the GLPI setup page, you will see two options:
+- Install – New GLPI installation.
+- Upgrade – Upgrade an existing GLPI installation.
+Click Install.
+Important: We are not deleting your existing MariaDB database. Do not select Upgrade.
+
+---------------------------
+
+Now Apache is loading curl and intl correctly. Most of the GLPI compatibility checks are passing.
+
+There is one required extension missing: fileinfo. We must fix this before continuing.
+
+The other warnings (exif, ldap, bz2, zip, sodium) are optional for now.
+Step 17: Enable PHP fileinfo
+1. Open PHP configuration
+
+Open this file in Notepad:
+C:\PHP\php.ini
+
+
+2. Find the fileinfo extension
+
+Press Ctrl + F and search for:
+;extension=fileinfo
+
+
+If you find that line, change it to:
+extension=fileinfo
+
+
+The only change is removing the semicolon (;) at the beginning.
+
+3. Save the file.
+
+4. Restart Apache2.4 using services.msc.
+Step 18: Check GLPI again
+Refresh:
+
+http://glpi.local/install/install.php
+
+The fileinfo check should now show OK.
+------------------
+
+The required fileinfo extension is now showing OK.
+
+Your remaining warnings are optional:
+Extension	Purpose	Required now?
+exif	Image validation	No
+ldap	Connect company LDAP/Active Directory	No
+bz2	Marketplace package support	No
+zip	Marketplace package support	No
+sodium	Additional encryption support	No
+For your internal company helpdesk, we can enable these later if needed. 
+------------------
+How to enable each extension later
+Step 1: Open PHP configuration
+
+Open Notepad and open:
+C:\PHP\php.ini
+
+
+Step 2: Find the extension lines
+
+Press Ctrl + F and search for each extension.
+
+Remove the semicolon (;) at the beginning of the corresponding line.
+Extension	Configuration line
+EXIF	extension=exif
+LDAP	extension=ldap
+BZ2	extension=bz2
+ZIP	extension=zip
+Sodium	extension=sodium
+
+
+-----------------------
+
+
+Next step
+Scroll to the bottom of the GLPI compatibility page.
+
+Click Continue.
+
+--------------
+
+Now we need to connect GLPI to your existing MariaDB server.
+
+Enter the following details:
+Step 1: Database connection
+Field	What to enter
+SQL Server (MariaDB or MySQL)	127.0.0.1:3307
+SQL User	glpi_user
+SQL Password	Your existing glpi_user password
+
+-------------
+
+Use your existing MariaDB port 3307, not 3306.
+Next
+1. Enter these three values.
+2. Click Continue.
+
+---------------
+
+GLPI setup
+
+Step 2
+Test of the connection at the database
+Database connection successful
+Please select a database:
+Create a new database:
+
+Or use an existing one:
+
+test
+
+glpi
+
+----------------
+
+GLPI has successfully connected to your MariaDB server on port 3307.
+Step 2: Select your database
+You can see two existing databases:
+- test
+- glpi
+Select glpi because that is the database we created for your GLPI installation.
+
+Do not select test.
+
+Then click Continue.
+
+----------------------
+
+GLPI setup
+
+Step 4
+Collect data
+
+We need your help to improve GLPI and the plugins ecosystem!
+
+Since GLPI 9.2, we’ve introduced a new statistics feature called “Telemetry”, that anonymously with your permission, sends data to our telemetry website.
+Once sent, usage statistics are aggregated and made available to a broad range of GLPI developers.
+
+Let us know your usage to improve future versions of GLPI and its plugins!\
+
+
+
+Reference your GLPI
+Besides, if you appreciate GLPI and its community, please take a minute to reference your organization by filling
 
 

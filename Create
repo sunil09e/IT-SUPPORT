@@ -1,0 +1,23 @@
+Super-Admin – Primary administrator
+
+- Manages the complete GLPI installation.
+- Controls administrative configuration.
+- Manages profiles and permissions.
+Admin – Secondary administrator
+
+- Manages users and tickets.
+- Handles day-to-day IT administration.
+- Works within assigned permissions and entity scope.
+Self-Service – Employee
+
+- Logs in.
+- Raises tickets.
+- Tracks ticket status.
+
+3. My recommendation
+For your two-administrator requirement:
+Account	Profile
+Primary IT Administrator	Super-Admin
+Backup IT Administrator	Super-Admin or Admin, depending on required access
+Employees	Self-Service
+IT Support Team	Technician

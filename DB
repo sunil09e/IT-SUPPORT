@@ -1,0 +1,29 @@
+cd /d "C:\Program Files\MariaDB 10.11\bin"
+Connect to MariaDB  : mysql -u root -p
+If mysql is not found, try:   mariadb -u root -p
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
